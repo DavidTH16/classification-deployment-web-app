@@ -1,0 +1,17 @@
+click
+dominate
+Flask
+Flask-Bootstrap
+Flask-Reuploaded
+future
+waitress
+itsdangerous
+Jinja2
+MarkupSafe
+numpy
+Pillow
+python-dotenv
+visitor
+Werkzeug
+torch
+torchvision
