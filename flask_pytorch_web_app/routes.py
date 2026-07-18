@@ -1,9 +1,15 @@
+"""
+File that creates all the plumbing work. We have three routes:
+ - upload(), send_file(filename), prediction(filename).
+"""
+
 from flask import render_template, request, send_from_directory, flash, url_for
 from flask import current_app as app
 from .model import predict, supported_image_type
 from . import photos
 
-
+# class to handle dynamically object (text, images, buttons, etc )
+# we use this to pass it to the render_template API.
 class DataObject():
     pass
 
@@ -25,7 +31,15 @@ def cleanString(v: str):
 def send_file(filename):
     return send_from_directory(app.config['UPLOADED_PHOTOS_DEST'], filename)
 
+"""
+via request, the method is set to post. From prediction.html the form method
+call the precition method via routes.py,
 
+Erros are handled in the base.html template
+
+jf: stands for the jason file to read the classes located in static
+to predict, we pass the location where the file is and the jf file( contains the classes defined)
+"""
 @app.route('/prediction/<filename>', methods=['GET', 'POST'])
 def prediction(filename):
     obj = DataObject

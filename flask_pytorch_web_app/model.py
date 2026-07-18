@@ -5,12 +5,13 @@ import torchvision.transforms as transforms
 from torchvision import models
 from PIL import Image
 
-# Make sure to pass `pretrained` as `True` to use the pretrained weights:
+# load the default weights from DenseNet121 model:
 model = models.densenet121(weights=models.DenseNet121_Weights.DEFAULT)
-# Since we are using our model only for inference, switch to `eval` mode:
+# set mode as eval using current weights:
 model.eval()
 
-
+# apply some transformation before feed the model. DenseNet121 was trained
+# using images of size (255,255).
 def transform_image(image_bytes):
     my_transforms = transforms.Compose([transforms.Resize(255),
                                         transforms.CenterCrop(224),
@@ -28,6 +29,8 @@ def supported_image_type(img):
     except:
         return False
 
+# take the image, apply some transformations and feed the model. Then get the maximum probable
+# value index from the output 
 def predict(image_file, class_file):
     try:
         class_file = getcwd() + '/flask_pytorch_web_app/' + class_file

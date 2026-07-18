@@ -8,14 +8,14 @@ body {
  * Create a div with id=header
  * */
 #header {
-  background-color: #3381cc;
+  background-color: #6828bb;
   margin: 10px;
   height: 90px;
   border-radius: 5px;
-  color: white;
+  color: rgb(201, 119, 119);
 }
 
-/*
+/*    
  * Create a div with id=navbar
  * */
 #navbar ul {
@@ -100,9 +100,9 @@ h1 {
   margin-left: auto;
   margin-right: auto;
   width: 50%;
-  color: white;
+  color: rgb(73, 170, 149);
   border: none;
-  background-color: #CC7E33;
+  background-color: #346981;
   padding: 14px 28px;
   font-size: 120%;
   font-weight: bolder;
