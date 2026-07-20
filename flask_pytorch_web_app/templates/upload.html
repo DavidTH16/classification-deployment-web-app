@@ -1,22 +1,93 @@
 {% extends 'base.html' %}
 
 {% block head %} 
-
   <title> Upload Image</title>
-
 {% endblock %}
 
 {% block body %} 
-      <div id="form">
-        <form method=POST enctype=multipart/form-data action="{{ url_for('upload') }}">
-          <label for="inputfile"> Input image file:  </label>
-          <input type="file" name="image" id="inputfile" accept=".jpg, .jpeg"> 
-          <input type="submit" value="Upload">
+      <div id="upload-container">
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('upload') }}" id="upload-form">
+          <div id="drop-zone" class="drop-zone">
+            <span class="drop-zone__prompt">Drag & Drop Image Here or Click to Upload</span>
+            <input type="file" name="image" id="inputfile" accept=".jpg, .jpeg, .png" class="drop-zone__input"> 
+          </div>
+          <input type="submit" value="Update image" id="submit-btn" style="display: none; margin-top: 15px; width: 100%; padding: 14px; background-color: #346981; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 120%; font-weight: bolder;">
         </form>
       </div> 
+
+      <script>
+        document.querySelectorAll(".drop-zone__input").forEach((inputElement) => {
+          const dropZoneElement = inputElement.closest(".drop-zone");
+
+          dropZoneElement.addEventListener("click", (e) => {
+            inputElement.click();
+          });
+
+          inputElement.addEventListener("change", (e) => {
+            if (inputElement.files.length) {
+              updateThumbnail(dropZoneElement, inputElement.files[0]);
+              document.getElementById('submit-btn').style.display = 'block';
+            }
+          });
+
+          dropZoneElement.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZoneElement.classList.add("drop-zone--over");
+          });
+
+          ["dragleave", "dragend"].forEach((type) => {
+            dropZoneElement.addEventListener(type, (e) => {
+              dropZoneElement.classList.remove("drop-zone--over");
+            });
+          });
+
+          dropZoneElement.addEventListener("drop", (e) => {
+            e.preventDefault();
+
+            if (e.dataTransfer.files.length) {
+              inputElement.files = e.dataTransfer.files;
+              updateThumbnail(dropZoneElement, e.dataTransfer.files[0]);
+              document.getElementById('submit-btn').style.display = 'block';
+            }
+
+            dropZoneElement.classList.remove("drop-zone--over");
+          });
+        });
+
+        function updateThumbnail(dropZoneElement, file) {
+          let thumbnailElement = dropZoneElement.querySelector(".drop-zone__thumb");
+
+          // First time - remove the prompt
+          if (dropZoneElement.querySelector(".drop-zone__prompt")) {
+            dropZoneElement.querySelector(".drop-zone__prompt").remove();
+          }
+
+          // First time - there is no thumbnail element, so lets create it
+          if (!thumbnailElement) {
+            thumbnailElement = document.createElement("div");
+            thumbnailElement.classList.add("drop-zone__thumb");
+            dropZoneElement.appendChild(thumbnailElement);
+          }
+
+          thumbnailElement.dataset.label = file.name;
+
+          // Show thumbnail for image files
+          if (file.type.startsWith("image/")) {
+            const reader = new FileReader();
+
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+              thumbnailElement.style.backgroundImage = `url('${reader.result}')`;
+            };
+          } else {
+            thumbnailElement.style.backgroundImage = null;
+          }
+        }
+      </script>
+
       {% if obj.is_image_display %}
       <div > 
-        <img id="inputImage" src={{ url_for('send_file', filename=obj.image) }} alt="User Image">
+        <img id="inputImage" src={{ url_for('send_file', filename=obj.image) }} alt="User Image" style="margin-top: 30px;">
       </div>
       {% endif %}
 {% endblock %}
