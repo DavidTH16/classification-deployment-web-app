@@ -50,12 +50,3 @@ def predict(image_file, class_file):
     except:
         print(f"Something went wrong with the model. May be image format is not supported")
         return []
-
-#testing
-def test():
-    img = '/tmp/dog.jpg'
-    cf = '/tmp/imagenet_class_index.json'
-
-    p = predict(img, cf)
-    print(f'Given image is: {p[1]}')
-

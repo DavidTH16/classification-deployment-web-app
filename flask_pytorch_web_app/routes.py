@@ -1,24 +1,24 @@
 """
-File that creates all the plumbing work. We have three routes:
- - upload(), send_file(filename), prediction(filename).
+routes.py
+Creates all the routing plumbing work. Includes three routes:
+- upload(): Handles the main page and file upload.
+- send_file(filename): Serves uploaded images.
+- prediction(filename): Handles model prediction logic and rendering.
 """
-
-from flask import render_template, request, send_from_directory, flash, url_for
-from flask import current_app as app
+from flask import render_template, request, send_from_directory, flash, url_for, current_app as app
 from .model import predict, supported_image_type
 from . import photos
 
-# class to handle dynamically object (text, images, buttons, etc )
-# we use this to pass it to the render_template API.
 class DataObject():
+    """Class to handle dynamic objects (text, images, buttons) for render_template."""
     pass
 
-
 def checkFileType(f: str):
+    """Verify if the uploaded file has a valid image extension."""
     return f.split('.')[-1] in ['jpg', 'jpeg', 'png', 'gif', 'svg', 'bmp']
 
-
 def cleanString(v: str):
+    """Clean the predicted class string for display."""
     out_str = v
     delm = ['_', '-', '.']
     for d in delm:
@@ -26,27 +26,22 @@ def cleanString(v: str):
         out_str = " ".join(out_str)
     return out_str
 
-
 @app.route('/uploads/<filename>')
 def send_file(filename):
+    """Serve uploaded images to the frontend."""
     return send_from_directory(app.config['UPLOADED_PHOTOS_DEST'], filename)
 
-"""
-via request, the method is set to post. From prediction.html the form method
-call the precition method via routes.py,
-
-Erros are handled in the base.html template
-
-jf: stands for the jason file to read the classes located in static
-to predict, we pass the location where the file is and the jf file( contains the classes defined)
-"""
 @app.route('/prediction/<filename>', methods=['GET', 'POST'])
 def prediction(filename):
+    """
+    Handle the prediction logic.
+    Takes the uploaded filename, runs the PyTorch model, and returns the result.
+    """
     obj = DataObject
     obj.is_image_display = False
     obj.is_predicted = False
     if request.method == 'POST' and filename:
-        val = app.config['UPLOADED_PHOTOS_DEST']+filename
+        val = app.config['UPLOADED_PHOTOS_DEST'] + filename
         obj.image = filename
         jf = url_for('static', filename='data/imagenet_class_index.json')
         if supported_image_type(val):
@@ -64,9 +59,9 @@ def prediction(filename):
             flash(f'Uploaded image is not supported by our model. Try a different image')
     return render_template('/upload.html', obj=obj)
 
-
 @app.route('/', methods=['GET', 'POST'])
 def upload():
+    """Handle image uploading."""
     obj = DataObject
     obj.is_image_display = False
     obj.image = ""
@@ -86,6 +81,3 @@ def upload():
             flash(msg)
         return render_template('/upload.html', obj=obj)
     return render_template('/upload.html', obj=obj)
-
-
-
