@@ -11,6 +11,7 @@
         {% if obj.is_predicted %}
           <div id="prediction"> 
             <h1> Classification Result: {{ obj.value }} </h1> 
+            <h2> Accuracy: {{ obj.accuracy }} </h2>
           </div>
         {% else %}
           <div>

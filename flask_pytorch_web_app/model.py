@@ -4,6 +4,7 @@ import json
 import torchvision.transforms as transforms
 from torchvision import models
 from PIL import Image
+import torch.nn.functional as F
 
 # load the default weights from DenseNet121 model:
 model = models.densenet121(weights=models.DenseNet121_Weights.DEFAULT)
@@ -39,9 +40,13 @@ def predict(image_file, class_file):
             image_bytes = f.read()
             tensor = transform_image(image_bytes=image_bytes)
             outputs = model.forward(tensor)
-            _, y_hat = outputs.max(1)
+            probabilities = F.softmax(outputs, dim=1)
+            prob, y_hat = probabilities.max(1)
             predicted_idx = str(y_hat.item())
-        return imagenet_class_index[predicted_idx]
+            accuracy = prob.item() * 100
+        
+        result = imagenet_class_index[predicted_idx]
+        return [result[0], result[1], accuracy]
     except:
         print(f"Something went wrong with the model. May be image format is not supported")
         return []

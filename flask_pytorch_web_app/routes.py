@@ -51,10 +51,11 @@ def prediction(filename):
         jf = url_for('static', filename='data/imagenet_class_index.json')
         if supported_image_type(val):
             p = predict(val, jf)
-            if len(p) == 2:
+            if len(p) == 3:
                 obj.is_image_display = True
                 obj.is_predicted = True
                 obj.value = cleanString(p[1])
+                obj.accuracy = f"{p[2]:.2f}%"
                 return render_template('/predict.html', obj=obj)
             else:
                 flash(f'Something went wrong with prediction. Try a different image')
